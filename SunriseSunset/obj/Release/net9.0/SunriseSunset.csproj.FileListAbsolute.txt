@@ -1,0 +1,14 @@
+C:\Users\Alchemy\Desktop\@workbench\sunrise-sunset\dotnet\SunriseSunset\bin\Release\net9.0\SunriseSunset.deps.json
+C:\Users\Alchemy\Desktop\@workbench\sunrise-sunset\dotnet\SunriseSunset\bin\Release\net9.0\SunriseSunset.dll
+C:\Users\Alchemy\Desktop\@workbench\sunrise-sunset\dotnet\SunriseSunset\bin\Release\net9.0\SunriseSunset.pdb
+C:\Users\Alchemy\Desktop\@workbench\sunrise-sunset\dotnet\SunriseSunset\bin\Release\net9.0\SunriseSunset.xml
+C:\Users\Alchemy\Desktop\@workbench\sunrise-sunset\dotnet\SunriseSunset\obj\Release\net9.0\SunriseSunset.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Alchemy\Desktop\@workbench\sunrise-sunset\dotnet\SunriseSunset\obj\Release\net9.0\SunriseSunset.AssemblyInfoInputs.cache
+C:\Users\Alchemy\Desktop\@workbench\sunrise-sunset\dotnet\SunriseSunset\obj\Release\net9.0\SunriseSunset.AssemblyInfo.cs
+C:\Users\Alchemy\Desktop\@workbench\sunrise-sunset\dotnet\SunriseSunset\obj\Release\net9.0\SunriseSunset.csproj.CoreCompileInputs.cache
+C:\Users\Alchemy\Desktop\@workbench\sunrise-sunset\dotnet\SunriseSunset\obj\Release\net9.0\SunriseSunset.sourcelink.json
+C:\Users\Alchemy\Desktop\@workbench\sunrise-sunset\dotnet\SunriseSunset\obj\Release\net9.0\SunriseSunset.dll
+C:\Users\Alchemy\Desktop\@workbench\sunrise-sunset\dotnet\SunriseSunset\obj\Release\net9.0\refint\SunriseSunset.dll
+C:\Users\Alchemy\Desktop\@workbench\sunrise-sunset\dotnet\SunriseSunset\obj\Release\net9.0\SunriseSunset.xml
+C:\Users\Alchemy\Desktop\@workbench\sunrise-sunset\dotnet\SunriseSunset\obj\Release\net9.0\SunriseSunset.pdb
+C:\Users\Alchemy\Desktop\@workbench\sunrise-sunset\dotnet\SunriseSunset\obj\Release\net9.0\ref\SunriseSunset.dll

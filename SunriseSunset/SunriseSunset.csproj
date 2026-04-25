@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>SunriseSunset</RootNamespace>
+    <AssemblyName>SunriseSunset</AssemblyName>
+    <Deterministic>true</Deterministic>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Description>NREL Solar Position Algorithm (SPA) — sunrise, sunset, solar position, and twilight calculations.</Description>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+</Project>

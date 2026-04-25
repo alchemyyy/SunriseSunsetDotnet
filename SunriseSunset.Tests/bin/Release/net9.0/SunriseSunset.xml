@@ -1,0 +1,315 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>SunriseSunset</name>
+    </assembly>
+    <members>
+        <member name="M:SunriseSunset.Internal.Calculations.Rts.SunHourAngleAtRiseSet(System.Double,System.Double,System.Double)">
+            <summary>Sun hour angle at rise/set for a given zenith. Returns INVALID for polar day/night.</summary>
+        </member>
+        <member name="M:SunriseSunset.Internal.Calculations.Rts.CalculateEotAndSunRiseTransitSet(SunriseSunset.Internal.SpaData,System.Func{System.Double,System.Double,SunriseSunset.Internal.Calculations.RaDecResult})">
+            <summary>
+            Calculate equation of time and sun rise/transit/set times. Handles high-latitude polar cases.
+            </summary>
+        </member>
+        <member name="M:SunriseSunset.Internal.Calculations.Rts.CalculateCustomZenithTimes(System.Double,System.Double,System.Double,System.Double)">
+            <summary>
+            Calculate sunrise/sunset for a custom zenith angle (used for twilight/golden/blue calculations).
+            </summary>
+        </member>
+        <member name="T:SunriseSunset.Internal.SpaConstants">
+            <summary>
+            Solar Position Algorithm constants and periodic-term tables.
+            Values are taken from NREL's Solar Position Algorithm reference implementation.
+            </summary>
+        </member>
+        <member name="F:SunriseSunset.Internal.SpaConstants.InvalidValue">
+            <summary>Sentinel value indicating polar day or night for RTS calculations.</summary>
+        </member>
+        <member name="F:SunriseSunset.Internal.SpaConstants.LTerms">
+            <summary>Earth heliocentric longitude periodic terms (L). Inner arrays are [A, B, C].</summary>
+        </member>
+        <member name="F:SunriseSunset.Internal.SpaConstants.BTerms">
+            <summary>Earth heliocentric latitude periodic terms (B).</summary>
+        </member>
+        <member name="F:SunriseSunset.Internal.SpaConstants.RTerms">
+            <summary>Earth radius vector periodic terms (R).</summary>
+        </member>
+        <member name="F:SunriseSunset.Internal.SpaConstants.YTerms">
+            <summary>Y-coefficient table for nutation calculations.</summary>
+        </member>
+        <member name="F:SunriseSunset.Internal.SpaConstants.PeTerms">
+            <summary>Periodic terms for nutation in longitude and obliquity (PE). Layout: [PSI_A, PSI_B, EPS_C, EPS_D].</summary>
+        </member>
+        <member name="T:SunriseSunset.Internal.SpaCore">
+            <summary>
+            Core SPA orchestrator. Mirrors the responsibilities of the original spa.ts module:
+            validate inputs, calculate Julian day and geocentric position, then derive observer-specific
+            topocentric and rise/transit/set values.
+            </summary>
+        </member>
+        <member name="M:SunriseSunset.Internal.SpaCore.ValidateInputs(SunriseSunset.Internal.SpaData)">
+            <summary>Validate SPA input values. Returns 0 on success, or a non-zero error code.</summary>
+        </member>
+        <member name="M:SunriseSunset.Internal.SpaCore.CalculateGeocentricSunRaAndDec(SunriseSunset.Internal.SpaData)">
+            <summary>
+            Calculate the geocentric sun right ascension and declination.
+            </summary>
+        </member>
+        <member name="M:SunriseSunset.Internal.SpaCore.Calculate(SunriseSunset.Internal.SpaData)">
+            <summary>
+            Run the full SPA calculation including topocentric corrections and RTS times.
+            Returns 0 on success or the validation error code.
+            </summary>
+        </member>
+        <member name="M:SunriseSunset.Internal.SpaCore.Initialize(System.DateTimeOffset,System.Double,System.Double,SunriseSunset.SpaOptions)">
+            <summary>
+            Initialize an <see cref="T:SunriseSunset.Internal.SpaData"/> object from a <see cref="T:System.DateTimeOffset"/>, observer location,
+            and options. Resolves the calendar components according to the timezone precedence rules
+            (numeric override → IANA id → input offset).
+            </summary>
+        </member>
+        <member name="M:SunriseSunset.Internal.SpaCore.IsValidSunTime(System.Double)">
+            <summary>True for any non-polar, finite, non-negative fractional hour value.</summary>
+        </member>
+        <member name="T:SunriseSunset.Internal.SpaData">
+            <summary>
+            Mutable data structure carrying every input, intermediate, and output value used by
+            <see cref="T:SunriseSunset.Internal.SpaCore"/>. Only the calculation pipeline mutates this; consumers should never see it.
+            </summary>
+        </member>
+        <member name="M:SunriseSunset.Internal.Utils.DateUtils.JulianDay(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Double,System.Double,System.Double)">
+            <summary>
+            Calculate the Julian Day from calendar date and time.
+            </summary>
+        </member>
+        <member name="M:SunriseSunset.Internal.Utils.DateUtils.ResolveDateTimeComponents(System.DateTimeOffset,System.Nullable{System.Double},System.String)">
+            <summary>
+            Resolve the calendar date/time context used by SPA calculations.
+            Order of precedence: explicit numeric offset, then IANA timezone id, then the offset on the input.
+            </summary>
+        </member>
+        <member name="M:SunriseSunset.Internal.Utils.MathUtils.LimitDegrees(System.Double)">
+            <summary>Limit degrees to the [0, 360) range.</summary>
+        </member>
+        <member name="M:SunriseSunset.Internal.Utils.MathUtils.LimitDegrees180(System.Double)">
+            <summary>Limit degrees to the [0, 180) range.</summary>
+        </member>
+        <member name="M:SunriseSunset.Internal.Utils.MathUtils.LimitDegrees180Pm(System.Double)">
+            <summary>Limit degrees to the (-180, 180] range.</summary>
+        </member>
+        <member name="M:SunriseSunset.Internal.Utils.MathUtils.LimitZero2One(System.Double)">
+            <summary>Limit fractional value to the [0, 1) range.</summary>
+        </member>
+        <member name="M:SunriseSunset.Internal.Utils.MathUtils.ThirdOrderPolynomial(System.Double,System.Double,System.Double,System.Double,System.Double)">
+            <summary>Evaluate a third-order polynomial: ((a*x + b)*x + c)*x + d.</summary>
+        </member>
+        <member name="M:SunriseSunset.Internal.Utils.MathUtils.LimitMinutes(System.Double)">
+            <summary>Wrap minutes into [-20, 20] range for equation of time.</summary>
+        </member>
+        <member name="M:SunriseSunset.Internal.Utils.TimeUtils.DayfracToLocalHr(System.Double,System.Double)">
+            <summary>Convert day fraction (0–1) to a local hour in [0, 24).</summary>
+        </member>
+        <member name="M:SunriseSunset.Internal.Utils.TimeUtils.FractionalHourToDate(System.Int32,System.Int32,System.Int32,System.Double,System.Double)">
+            <summary>
+            Build a <see cref="T:System.DateTimeOffset"/> from a local-clock fractional hour and timezone offset
+            anchored on the supplied calendar date. Returns null for non-finite or negative inputs
+            (polar day / night sentinel).
+            </summary>
+        </member>
+        <member name="T:SunriseSunset.SolarPosition">
+            <summary>Solar position output values, all in degrees.</summary>
+            <param name="Zenith">Topocentric zenith angle.</param>
+            <param name="Azimuth">Topocentric azimuth angle (eastward from north). Navigator convention.</param>
+            <param name="AzimuthAstro">Topocentric azimuth angle (westward from south). Astronomer convention.</param>
+            <param name="Elevation">Topocentric elevation angle (corrected for atmospheric refraction).</param>
+            <param name="RightAscension">Geocentric sun right ascension.</param>
+            <param name="Declination">Geocentric sun declination.</param>
+            <param name="HourAngle">Observer hour angle.</param>
+        </member>
+        <member name="M:SunriseSunset.SolarPosition.#ctor(System.Double,System.Double,System.Double,System.Double,System.Double,System.Double,System.Double)">
+            <summary>Solar position output values, all in degrees.</summary>
+            <param name="Zenith">Topocentric zenith angle.</param>
+            <param name="Azimuth">Topocentric azimuth angle (eastward from north). Navigator convention.</param>
+            <param name="AzimuthAstro">Topocentric azimuth angle (westward from south). Astronomer convention.</param>
+            <param name="Elevation">Topocentric elevation angle (corrected for atmospheric refraction).</param>
+            <param name="RightAscension">Geocentric sun right ascension.</param>
+            <param name="Declination">Geocentric sun declination.</param>
+            <param name="HourAngle">Observer hour angle.</param>
+        </member>
+        <member name="P:SunriseSunset.SolarPosition.Zenith">
+            <summary>Topocentric zenith angle.</summary>
+        </member>
+        <member name="P:SunriseSunset.SolarPosition.Azimuth">
+            <summary>Topocentric azimuth angle (eastward from north). Navigator convention.</summary>
+        </member>
+        <member name="P:SunriseSunset.SolarPosition.AzimuthAstro">
+            <summary>Topocentric azimuth angle (westward from south). Astronomer convention.</summary>
+        </member>
+        <member name="P:SunriseSunset.SolarPosition.Elevation">
+            <summary>Topocentric elevation angle (corrected for atmospheric refraction).</summary>
+        </member>
+        <member name="P:SunriseSunset.SolarPosition.RightAscension">
+            <summary>Geocentric sun right ascension.</summary>
+        </member>
+        <member name="P:SunriseSunset.SolarPosition.Declination">
+            <summary>Geocentric sun declination.</summary>
+        </member>
+        <member name="P:SunriseSunset.SolarPosition.HourAngle">
+            <summary>Observer hour angle.</summary>
+        </member>
+        <member name="T:SunriseSunset.SpaCalculator">
+            <summary>
+            Public API for sunrise / sunset / solar position calculations based on the NREL
+            Solar Position Algorithm (SPA).
+            </summary>
+        </member>
+        <member name="M:SunriseSunset.SpaCalculator.GetSunrise(System.Double,System.Double,System.Nullable{System.DateTimeOffset},SunriseSunset.SpaOptions)">
+            <summary>
+            Get the sunrise time for a given location and date.
+            </summary>
+            <param name="latitude">Observer latitude in degrees (positive north).</param>
+            <param name="longitude">Observer longitude in degrees (positive east).</param>
+            <param name="date">Date for the calculation. Defaults to <see cref="P:System.DateTimeOffset.Now"/>.</param>
+            <param name="options">Optional SPA configuration.</param>
+            <returns>Sunrise instant, or null on polar night or calculation error.</returns>
+        </member>
+        <member name="M:SunriseSunset.SpaCalculator.GetSunset(System.Double,System.Double,System.Nullable{System.DateTimeOffset},SunriseSunset.SpaOptions)">
+            <summary>
+            Get the sunset time for a given location and date.
+            </summary>
+        </member>
+        <member name="M:SunriseSunset.SpaCalculator.GetSolarNoon(System.Double,System.Double,System.Nullable{System.DateTimeOffset},SunriseSunset.SpaOptions)">
+            <summary>
+            Get solar noon (sun transit) time for a given location and date.
+            </summary>
+        </member>
+        <member name="M:SunriseSunset.SpaCalculator.GetSolarPosition(System.Double,System.Double,System.Nullable{System.DateTimeOffset},SunriseSunset.SpaOptions)">
+            <summary>
+            Get the current solar position (zenith, azimuth, elevation, etc.) for the given instant.
+            </summary>
+        </member>
+        <member name="M:SunriseSunset.SpaCalculator.GetTwilight(System.Double,System.Double,System.Nullable{System.DateTimeOffset},SunriseSunset.SpaOptions)">
+            <summary>
+            Get civil, nautical and astronomical twilight, plus golden- and blue-hour windows.
+            </summary>
+        </member>
+        <member name="M:SunriseSunset.SpaCalculator.GetSunTimes(System.Double,System.Double,System.Nullable{System.DateTimeOffset},SunriseSunset.SpaOptions)">
+            <summary>
+            Get sunrise, sunset, solar noon and twilight values in a single call.
+            </summary>
+        </member>
+        <member name="T:SunriseSunset.SpaOptions">
+            <summary>
+            Optional parameters for SPA calculations. All values default to NREL/standard values.
+            </summary>
+        </member>
+        <member name="P:SunriseSunset.SpaOptions.ElevationMeters">
+            <summary>Observer elevation in meters (default: 0).</summary>
+        </member>
+        <member name="P:SunriseSunset.SpaOptions.Pressure">
+            <summary>Annual average local pressure in millibars (default: 1013).</summary>
+        </member>
+        <member name="P:SunriseSunset.SpaOptions.Temperature">
+            <summary>Annual average local temperature in Celsius (default: 15).</summary>
+        </member>
+        <member name="P:SunriseSunset.SpaOptions.DeltaUt1">
+            <summary>Fractional second difference between UTC and UT (default: 0).</summary>
+        </member>
+        <member name="P:SunriseSunset.SpaOptions.DeltaT">
+            <summary>Difference between earth rotation time and terrestrial time, in seconds (default: 67).</summary>
+        </member>
+        <member name="P:SunriseSunset.SpaOptions.Slope">
+            <summary>Surface slope in degrees (default: 0).</summary>
+        </member>
+        <member name="P:SunriseSunset.SpaOptions.AzimuthRotation">
+            <summary>Surface azimuth rotation in degrees (default: 0).</summary>
+        </member>
+        <member name="P:SunriseSunset.SpaOptions.AtmosphericRefraction">
+            <summary>Atmospheric refraction at sunrise/sunset in degrees (default: 0.5667).</summary>
+        </member>
+        <member name="P:SunriseSunset.SpaOptions.TimezoneOffsetHours">
+            <summary>
+            Optional fixed timezone offset in hours from UTC (e.g., -5 for EST).
+            Takes precedence over <see cref="P:SunriseSunset.SpaOptions.TimezoneId"/> and the offset of the supplied date.
+            </summary>
+        </member>
+        <member name="P:SunriseSunset.SpaOptions.TimezoneId">
+            <summary>
+            Optional IANA timezone ID (e.g., "America/New_York"). Used when
+            <see cref="P:SunriseSunset.SpaOptions.TimezoneOffsetHours"/> is null. On platforms where IANA IDs are not
+            recognized natively, .NET will translate from the equivalent Windows ID.
+            </summary>
+        </member>
+        <member name="T:SunriseSunset.SunTimes">
+            <summary>Aggregate result containing sunrise, sunset, solar noon and twilight times.</summary>
+        </member>
+        <member name="M:SunriseSunset.SunTimes.#ctor(System.Nullable{System.DateTimeOffset},System.Nullable{System.DateTimeOffset},System.Nullable{System.DateTimeOffset},SunriseSunset.TwilightTimes)">
+            <summary>Aggregate result containing sunrise, sunset, solar noon and twilight times.</summary>
+        </member>
+        <member name="T:SunriseSunset.TwilightWindow">
+            <summary>
+            A start/end window where either bound can be null at high latitudes
+            where the sun does not reach the relevant zenith angle.
+            </summary>
+        </member>
+        <member name="M:SunriseSunset.TwilightWindow.#ctor(System.Nullable{System.DateTimeOffset},System.Nullable{System.DateTimeOffset})">
+            <summary>
+            A start/end window where either bound can be null at high latitudes
+            where the sun does not reach the relevant zenith angle.
+            </summary>
+        </member>
+        <member name="T:SunriseSunset.HourPeriod">
+            <summary>Morning and evening transitions for golden or blue hour.</summary>
+        </member>
+        <member name="M:SunriseSunset.HourPeriod.#ctor(SunriseSunset.TwilightWindow,SunriseSunset.TwilightWindow)">
+            <summary>Morning and evening transitions for golden or blue hour.</summary>
+        </member>
+        <member name="T:SunriseSunset.TwilightTimes">
+            <summary>Civil, nautical, astronomical twilight, plus golden and blue hour windows.</summary>
+            <param name="CivilDawn">Sun crosses 6° below the horizon while ascending.</param>
+            <param name="CivilDusk">Sun crosses 6° below the horizon while descending.</param>
+            <param name="NauticalDawn">Sun crosses 12° below the horizon while ascending.</param>
+            <param name="NauticalDusk">Sun crosses 12° below the horizon while descending.</param>
+            <param name="AstronomicalDawn">Sun crosses 18° below the horizon while ascending.</param>
+            <param name="AstronomicalDusk">Sun crosses 18° below the horizon while descending.</param>
+            <param name="GoldenHour">Golden hour windows. Morning runs from sunrise to ~6° elevation; evening from ~6° elevation to sunset.</param>
+            <param name="BlueHour">Blue hour windows (sun ~4°–6° below horizon).</param>
+        </member>
+        <member name="M:SunriseSunset.TwilightTimes.#ctor(System.Nullable{System.DateTimeOffset},System.Nullable{System.DateTimeOffset},System.Nullable{System.DateTimeOffset},System.Nullable{System.DateTimeOffset},System.Nullable{System.DateTimeOffset},System.Nullable{System.DateTimeOffset},SunriseSunset.HourPeriod,SunriseSunset.HourPeriod)">
+            <summary>Civil, nautical, astronomical twilight, plus golden and blue hour windows.</summary>
+            <param name="CivilDawn">Sun crosses 6° below the horizon while ascending.</param>
+            <param name="CivilDusk">Sun crosses 6° below the horizon while descending.</param>
+            <param name="NauticalDawn">Sun crosses 12° below the horizon while ascending.</param>
+            <param name="NauticalDusk">Sun crosses 12° below the horizon while descending.</param>
+            <param name="AstronomicalDawn">Sun crosses 18° below the horizon while ascending.</param>
+            <param name="AstronomicalDusk">Sun crosses 18° below the horizon while descending.</param>
+            <param name="GoldenHour">Golden hour windows. Morning runs from sunrise to ~6° elevation; evening from ~6° elevation to sunset.</param>
+            <param name="BlueHour">Blue hour windows (sun ~4°–6° below horizon).</param>
+        </member>
+        <member name="P:SunriseSunset.TwilightTimes.CivilDawn">
+            <summary>Sun crosses 6° below the horizon while ascending.</summary>
+        </member>
+        <member name="P:SunriseSunset.TwilightTimes.CivilDusk">
+            <summary>Sun crosses 6° below the horizon while descending.</summary>
+        </member>
+        <member name="P:SunriseSunset.TwilightTimes.NauticalDawn">
+            <summary>Sun crosses 12° below the horizon while ascending.</summary>
+        </member>
+        <member name="P:SunriseSunset.TwilightTimes.NauticalDusk">
+            <summary>Sun crosses 12° below the horizon while descending.</summary>
+        </member>
+        <member name="P:SunriseSunset.TwilightTimes.AstronomicalDawn">
+            <summary>Sun crosses 18° below the horizon while ascending.</summary>
+        </member>
+        <member name="P:SunriseSunset.TwilightTimes.AstronomicalDusk">
+            <summary>Sun crosses 18° below the horizon while descending.</summary>
+        </member>
+        <member name="P:SunriseSunset.TwilightTimes.GoldenHour">
+            <summary>Golden hour windows. Morning runs from sunrise to ~6° elevation; evening from ~6° elevation to sunset.</summary>
+        </member>
+        <member name="P:SunriseSunset.TwilightTimes.BlueHour">
+            <summary>Blue hour windows (sun ~4°–6° below horizon).</summary>
+        </member>
+    </members>
+</doc>

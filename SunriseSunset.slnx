@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SunriseSunset.Tests/SunriseSunset.Tests.csproj" />
+  <Project Path="SunriseSunset/SunriseSunset.csproj" />
+</Solution>
